@@ -5,9 +5,9 @@ import { Host } from "./components/Host";
 import { TimerBar } from "./components/TimerBar";
 import { UpcomingQueueStrip } from "./components/UpcomingQueueStrip";
 import { Subtitles } from "./components/Subtitles";
-import { getAccentColor, ACCENT_COLORS, getQuestion, getQuestionTiming, NUM_QUESTIONS, VIDEO_HEIGHT, VIDEO_WIDTH } from "./engine/timing";
+import { getAccentColor, getQuestion, getQuestionTiming, NUM_QUESTIONS, VIDEO_HEIGHT, VIDEO_WIDTH } from "./engine/timing";
 import quizData from "../quiz.json";
-import { ANSWER_GAP, ANSWER_ROW_H, ANSWERS_PADDING_X, storeAnswerTops } from "./engine/layout";
+import { ANSWER_COL_W, ANSWER_GAP, ANSWER_ROW_H, ANSWERS_PADDING_X, storeAnswerTops } from "./engine/layout";
 
 interface Props {
   qi: number;
@@ -320,7 +320,7 @@ export const QuizScene: React.FC<Props> = ({ qi }) => {
           const flyOff = isWrongAtReveal
             ? spring({ frame: Math.max(0, rlf - 4), fps, config: { damping: 16, stiffness: 420 }, durationInFrames: 18 })
             : 0;
-          const flyX = isWrongAtReveal ? interpolate(flyOff, [0, 1], [0, i % 2 === 0 ? -1200 : 1200]) : 0;
+          const flyX  = isWrongAtReveal ? interpolate(flyOff, [0, 1], [0, i % 2 === 0 ? -1200 : 1200]) : 0;
           const flyOp = isWrongAtReveal ? interpolate(flyOff, [0, 0.2, 1], [1, 1, 0]) : 1;
           return (
             <div key={i} style={{ transform: `translateX(${flyX}px)`, opacity: flyOp }}>
@@ -337,82 +337,93 @@ export const QuizScene: React.FC<Props> = ({ qi }) => {
         })}
       </div>
 
-      {/* ── Reveal animation overlay ── */}
+      {/* ── Reveal animation — draws eye to correct card ── */}
       {isReveal && (() => {
-        // 1. Bright green flash
-        const flashOp = interpolate(rlf, [0, 4, 22], [0.68, 0.68, 0], { extrapolateRight: "clamp" });
+        const col      = q.correctIndex % 2;
+        const row      = Math.floor(q.correctIndex / 2);
+        const cardLeft = PAD_X + col * (ANSWER_COL_W + ANSWER_GAP);
+        const cardTopY = ANSWERS_TOP + row * (ANSWER_ROW_H + ANSWER_GAP);
+        const cardCX   = cardLeft + ANSWER_COL_W / 2;
+        const cardCY   = cardTopY + ANSWER_ROW_H / 2;
 
-        // 2. Shockwave ring expanding from center
-        const ringR  = interpolate(rlf, [0, 38], [0, 1000], { extrapolateRight: "clamp" });
-        const ringOp = interpolate(rlf, [0, 3, 38], [0, 0.75, 0], { extrapolateRight: "clamp" });
+        // Spotlight: darken everything except the correct card area
+        const spotOp = interpolate(rlf, [0, 14, 55, 72], [0, 0.72, 0.72, 0], { extrapolateRight: "clamp" });
 
-        // 3. Stamp: crashes in from BIG (2.8×) → normal, with a bounce
-        const stampSp = spring({ frame: Math.min(rlf, 22), fps, config: { damping: 10, stiffness: 540 } });
-        const stampScale = interpolate(stampSp, [0, 1], [2.8, 1]);
-        const stampRot   = interpolate(stampSp, [0, 1], [-6, 0]);
-        const stampOp    = interpolate(rlf, [0, 5, 58, 78], [0, 1, 1, 0], { extrapolateRight: "clamp" });
+        // Two shockwave rings expanding from card center
+        const r1  = interpolate(rlf, [0, 30], [0, 400], { extrapolateRight: "clamp" });
+        const op1 = interpolate(rlf, [0, 2, 30], [0, 0.9, 0], { extrapolateRight: "clamp" });
+        const r2  = interpolate(Math.max(0, rlf - 9), [0, 30], [0, 400], { extrapolateRight: "clamp" });
+        const op2 = interpolate(Math.max(0, rlf - 9), [0, 2, 30], [0, 0.7, 0], { extrapolateRight: "clamp" });
+
+        // Pulsing halo border
+        const haloOp    = interpolate(rlf, [0, 8, 55, 72], [0, 1, 1, 0], { extrapolateRight: "clamp" });
+        const haloPulse = 1 + 0.05 * Math.sin(rlf * 0.3);
+        const HALO_PAD  = 10;
+
+        // Sparkles bursting from card center
+        const SPARKS = Array.from({ length: 12 }, (_, i) => ({ a: i * 30 }));
 
         return (
           <>
-            {/* Green flash */}
-            {flashOp > 0.01 && (
+            {/* Spotlight vignette */}
+            {spotOp > 0.01 && (
               <div style={{
                 position: "absolute", inset: 0,
-                background: "rgba(22,163,74,0.72)",
-                opacity: flashOp,
-                pointerEvents: "none",
-                zIndex: 80,
+                background: `radial-gradient(ellipse 270px 170px at ${cardCX}px ${cardCY}px, transparent 50%, rgba(0,0,0,${spotOp.toFixed(3)}) 100%)`,
+                pointerEvents: "none", zIndex: 79,
               }} />
             )}
 
-            {/* Shockwave ring */}
-            {ringOp > 0.01 && (
+            {/* Shockwave rings */}
+            {([[r1, op1], [r2, op2]] as [number, number][]).map(([r, op], i) => op > 0.01 && (
+              <div key={i} style={{
+                position: "absolute",
+                left: cardCX - r, top: cardCY - r,
+                width: r * 2, height: r * 2,
+                borderRadius: "50%",
+                border: `4px solid rgba(74,222,128,${op.toFixed(3)})`,
+                boxShadow: `0 0 18px rgba(74,222,128,${(op * 0.5).toFixed(3)})`,
+                pointerEvents: "none", zIndex: 82,
+              }} />
+            ))}
+
+            {/* Halo border around correct card */}
+            {haloOp > 0.01 && (
               <div style={{
                 position: "absolute",
-                left: VIDEO_WIDTH / 2 - ringR,
-                top: VIDEO_HEIGHT / 2 - ringR,
-                width: ringR * 2,
-                height: ringR * 2,
-                borderRadius: "50%",
-                border: `8px solid rgba(74,222,128,${ringOp})`,
-                boxShadow: `0 0 32px rgba(74,222,128,${ringOp * 0.6})`,
-                pointerEvents: "none",
-                zIndex: 82,
+                left: cardLeft - HALO_PAD, top: cardTopY - HALO_PAD,
+                width: ANSWER_COL_W + HALO_PAD * 2, height: ANSWER_ROW_H + HALO_PAD * 2,
+                borderRadius: 30,
+                border: "3px solid rgba(74,222,128,0.95)",
+                boxShadow: `0 0 ${28 * haloPulse}px rgba(74,222,128,0.8), 0 0 ${60 * haloPulse}px rgba(74,222,128,0.4)`,
+                opacity: haloOp,
+                transform: `scale(${haloPulse})`,
+                pointerEvents: "none", zIndex: 85,
               }} />
             )}
 
-            {/* STAMP text */}
-            <div style={{
-              position: "absolute",
-              inset: 0,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              pointerEvents: "none",
-              zIndex: 90,
-              opacity: stampOp,
-              transform: `scale(${stampScale}) rotate(${stampRot}deg)`,
-            }}>
-              <div style={{
-                background: "#15803d",
-                borderRadius: 24,
-                padding: "18px 52px",
-                border: "6px solid rgba(255,255,255,0.95)",
-                boxShadow: "0 0 90px rgba(22,163,74,1), 0 0 160px rgba(74,222,128,0.55), 0 10px 40px rgba(0,0,0,0.45)",
-              }}>
-                <span style={{
-                  fontFamily: "'Arial Black', sans-serif",
-                  fontWeight: 900,
-                  fontSize: 76,
-                  color: "#fff",
-                  letterSpacing: 2,
-                  textTransform: "uppercase" as const,
-                  textShadow: "0 4px 0 rgba(0,0,0,0.4), 0 0 40px rgba(255,255,255,0.55)",
-                }}>
-                  {texts?.correctAnswer ?? "Bonne réponse !"}
-                </span>
-              </div>
-            </div>
+            {/* Sparkles */}
+            {SPARKS.map(({ a }, i) => {
+              const rad  = a * Math.PI / 180;
+              const dist = 100 + (i % 3) * 28;
+              const p    = Math.min(1, rlf / 20);
+              const x    = cardCX + Math.cos(rad) * dist * p;
+              const y    = cardCY + Math.sin(rad) * dist * p;
+              const op   = Math.max(0, 1 - rlf / 35);
+              const sz   = 5 + (i % 3) * 3;
+              return op > 0.01 && (
+                <div key={i} style={{
+                  position: "absolute",
+                  left: x - sz / 2, top: y - sz / 2,
+                  width: sz, height: sz,
+                  borderRadius: "50%",
+                  background: i % 2 === 0 ? "#4ade80" : "#fff",
+                  opacity: op,
+                  boxShadow: `0 0 ${sz * 2}px ${i % 2 === 0 ? "#4ade80" : "#22d3ee"}`,
+                  pointerEvents: "none", zIndex: 86,
+                }} />
+              );
+            })}
           </>
         );
       })()}

@@ -191,11 +191,6 @@ export const Host: React.FC<Props> = ({ timing, paddingTop = 100 }) => {
   }
   if (mirrorX === -1) { [lBrow, rBrow] = [rBrow, lBrow]; }
 
-  // ── Antennae ─────────────────────────────────────────────────────────
-  const antSpd = mods.antennaSpeed * (1 + fear * 0.5);
-  const ant1   = (1 - mods.antennaDroop) * Math.sin(lf * 0.07 * antSpd) * 20 + mods.antennaDroop * 38;
-  const ant2   = (1 - mods.antennaDroop) * Math.sin(lf * 0.07 * antSpd + 1.2) * 20 + mods.antennaDroop * 38;
-
   // ── Arms ─────────────────────────────────────────────────────────────
   const wave = 5 * Math.sin(lf * 0.05);
   let lArm: number, rArm: number;
@@ -247,9 +242,9 @@ export const Host: React.FC<Props> = ({ timing, paddingTop = 100 }) => {
     }}>
       <svg width={ROBOT_W} height={ROBOT_H} viewBox="-15 0 230 320" overflow="visible">
         <defs>
-          <radialGradient id={`core${gid}`} cx="50%" cy="35%" r="65%">
-            <stop offset="0%"   stopColor={coreColor} stopOpacity={coreGlow}/>
-            <stop offset="100%" stopColor={coreColor} stopOpacity={coreGlow * 0.18}/>
+          <radialGradient id={`hl${gid}`} cx="38%" cy="22%" r="58%">
+            <stop offset="0%"  stopColor="#fff8f0" stopOpacity="0.45"/>
+            <stop offset="100%" stopColor="#f0b98c" stopOpacity="0"/>
           </radialGradient>
           <filter id={`glow${gid}`}>
             <feGaussianBlur stdDeviation="3.5" result="b"/>
@@ -257,132 +252,163 @@ export const Host: React.FC<Props> = ({ timing, paddingTop = 100 }) => {
           </filter>
         </defs>
 
-        {/* ── LEGS ── */}
-        <rect x="44"  y="252" width="34" height="62" rx="12" fill="#94a3b8"/>
-        <rect x="122" y="252" width="34" height="62" rx="12" fill="#94a3b8"/>
-        <ellipse cx="61"  cy="314" rx="22" ry="7" fill="#64748b"/>
-        <ellipse cx="139" cy="314" rx="22" ry="7" fill="#64748b"/>
-        <circle cx="61"  cy="254" r="9" fill="#b4bfcc"/>
-        <circle cx="139" cy="254" r="9" fill="#b4bfcc"/>
+        {/* ── LEGS (dark trousers) ── */}
+        <rect x="58"  y="252" width="34" height="66" rx="10" fill="#263040"/>
+        <rect x="108" y="252" width="34" height="66" rx="10" fill="#263040"/>
+        <ellipse cx="75"  cy="317" rx="24" ry="8" fill="#18232e"/>
+        <ellipse cx="125" cy="317" rx="24" ry="8" fill="#18232e"/>
+        <line x1="75"  y1="256" x2="75"  y2="312" stroke="#1e2b38" strokeWidth="1.5" opacity="0.5"/>
+        <line x1="125" y1="256" x2="125" y2="312" stroke="#1e2b38" strokeWidth="1.5" opacity="0.5"/>
 
-        {/* ── BODY ── */}
-        <rect x="18" y="148" width="164" height="108" rx="22" fill="#dde5f0"/>
-        <circle cx="18"  cy="165" r="10" fill="#b4bfcc"/>
-        <circle cx="182" cy="165" r="10" fill="#b4bfcc"/>
-        <rect x="28" y="162" width="28" height="5" rx="2.5" fill="#94a3b8"/>
-        <rect x="28" y="172" width="28" height="5" rx="2.5" fill="#94a3b8"/>
-        <rect x="28" y="182" width="28" height="5" rx="2.5" fill="#94a3b8"/>
-        <ellipse cx="100" cy="202" rx="28" ry="28" fill={`url(#core${gid})`} filter={`url(#glow${gid})`}/>
-        <ellipse cx="100" cy="202" rx="18" ry="18" fill={coreColor} opacity={coreGlow * 0.65}/>
-        <ellipse cx="100" cy="202" rx="9"  ry="9"  fill="#fff"      opacity={coreGlow * 0.85}/>
+        {/* ── BODY (jacket) ── */}
+        <rect x="36" y="148" width="128" height="108" rx="22" fill="#2d3a4a"/>
+        {/* Shirt front */}
+        <polygon points="70,148 100,198 130,148" fill="#e8eef5"/>
+        {/* Tie */}
+        <polygon points="96,151 100,210 104,151" fill={coreColor} opacity="0.92"/>
+        <ellipse cx="100" cy="153" rx="7" ry="5" fill={coreColor}/>
+        {/* Lapels */}
+        <path d="M70 148 L36 180 L36 256 L70 256 Z" fill="#222f3e"/>
+        <path d="M130 148 L164 180 L164 256 L130 256 Z" fill="#222f3e"/>
+        <path d="M70 148 L36 180" stroke="#3d5268" strokeWidth="1" fill="none" opacity="0.55"/>
+        <path d="M130 148 L164 180" stroke="#3d5268" strokeWidth="1" fill="none" opacity="0.55"/>
+        {/* Pocket square glows with accent */}
+        <path d="M40 196 L56 196 L54 210 L38 210 Z"
+          fill={coreColor} opacity={coreGlow * 0.55} filter={`url(#glow${gid})`}/>
+        {/* Buttons */}
+        <circle cx="100" cy="218" r="4" fill="#4a5e74"/>
+        <circle cx="100" cy="234" r="4" fill="#4a5e74"/>
+        <circle cx="100" cy="250" r="4" fill="#4a5e74"/>
 
-        {/* ── LEFT ARM (pointing / raises) ── */}
+        {/* ── LEFT ARM (jacket sleeve) ── */}
         <g transform={`rotate(${lArm}, 22, 165)`}>
-          <rect x="-40" y="158" width="62" height="14" rx="7" fill="#94a3b8"/>
-          <circle cx="-40" cy="165" r="12" fill="#b4bfcc"/>
-          <rect x="-58" y="161" width="18" height="8" rx="4" fill="#cbd5e1"/>
+          <rect x="-40" y="157" width="62" height="18" rx="9" fill="#2d3a4a"/>
+          <ellipse cx="-36" cy="166" rx="14" ry="11" fill="#f0b98c"/>
         </g>
 
-        {/* ── RIGHT ARM (wave) ── */}
+        {/* ── RIGHT ARM (jacket sleeve) ── */}
         <g transform={`rotate(${rArm}, 178, 165)`}>
-          <rect x="178" y="158" width="56" height="14" rx="7" fill="#94a3b8"/>
-          <circle cx="234" cy="165" r="12" fill="#b4bfcc"/>
+          <rect x="178" y="157" width="58" height="18" rx="9" fill="#2d3a4a"/>
+          <ellipse cx="234" cy="166" rx="14" ry="11" fill="#f0b98c"/>
         </g>
 
-        {/* ── NECK ── */}
-        <rect x="80" y="126" width="40" height="26" rx="10" fill="#94a3b8"/>
-        <rect x="87" y="131" width="26" height="4" rx="2" fill="#b4bfcc"/>
-        <rect x="87" y="139" width="26" height="4" rx="2" fill="#b4bfcc"/>
+        {/* ── NECK (skin) ── */}
+        <rect x="83" y="127" width="34" height="25" rx="9" fill="#f0b98c"/>
+        {/* Shirt collar */}
+        <path d="M70 148 Q83 130 100 127 Q117 130 130 148" fill="#e8eef5"/>
+        <path d="M70 148 Q84 136 100 140" fill="#d8e4f0"/>
+        <path d="M130 148 Q116 136 100 140" fill="#d8e4f0"/>
 
         {/* ── HEAD ── */}
-        <g transform={`rotate(${headTilt}, 100, 70)`}>
-          <rect x="20" y="8" width="160" height="120" rx="34" fill="#dde5f0"/>
-          <rect x="30" y="18" width="140" height="100" rx="26" fill="#0d1b2e"/>
-          <circle cx="21"  cy="68" r="9"   fill="#b4bfcc"/>
-          <circle cx="179" cy="68" r="9"   fill="#b4bfcc"/>
-          <circle cx="21"  cy="68" r="4.5" fill={accent} opacity="0.8"/>
-          <circle cx="179" cy="68" r="4.5" fill={accent} opacity="0.8"/>
+        <g transform={`rotate(${headTilt}, 100, 68)`}>
+          {/* Face */}
+          <ellipse cx="100" cy="70" rx="58" ry="64" fill="#f0b98c"/>
+          {/* Jaw shadow */}
+          <ellipse cx="100" cy="126" rx="42" ry="9" fill="#d4956a" opacity="0.22"/>
+          {/* Ears */}
+          <ellipse cx="42"  cy="76" rx="11" ry="16" fill="#f0b98c"/>
+          <ellipse cx="158" cy="76" rx="11" ry="16" fill="#f0b98c"/>
+          <ellipse cx="42"  cy="76" rx="7"  ry="10" fill="#d4956a" opacity="0.38"/>
+          <ellipse cx="158" cy="76" rx="7"  ry="10" fill="#d4956a" opacity="0.38"/>
 
-          {/* ANTENNAE */}
-          <line
-            x1="65" y1="10"
-            x2={65  - 14 * Math.sin(ant1 * Math.PI / 180)}
-            y2={10  - 32 * Math.cos(ant1 * Math.PI / 180)}
-            stroke="#94a3b8" strokeWidth="3.5" strokeLinecap="round"
-          />
-          <circle
-            cx={65  - 14 * Math.sin(ant1 * Math.PI / 180)}
-            cy={10  - 32 * Math.cos(ant1 * Math.PI / 180)}
-            r="6" fill={accent} opacity="0.9" filter={`url(#glow${gid})`}
-          />
-          <line
-            x1="135" y1="10"
-            x2={135 + 14 * Math.sin(ant2 * Math.PI / 180)}
-            y2={10  - 32 * Math.cos(ant2 * Math.PI / 180)}
-            stroke="#94a3b8" strokeWidth="3.5" strokeLinecap="round"
-          />
-          <circle
-            cx={135 + 14 * Math.sin(ant2 * Math.PI / 180)}
-            cy={10  - 32 * Math.cos(ant2 * Math.PI / 180)}
-            r="6" fill={accent} opacity="0.9" filter={`url(#glow${gid})`}
-          />
+          {/* ── HAIR ── */}
+          <path d="M43 70 Q40 8 100 8 Q160 8 157 70 Q148 36 100 34 Q52 36 43 70 Z"
+            fill="#3d2b1a"/>
+          {/* Hair sheen */}
+          <path d="M60 26 Q66 42 68 54" stroke="#5a4030" strokeWidth="3.5" fill="none" opacity="0.45"/>
+          <path d="M100 11 L100 36"     stroke="#5a4030" strokeWidth="2.5" fill="none" opacity="0.38"/>
+          <path d="M140 26 Q134 42 132 54" stroke="#5a4030" strokeWidth="3.5" fill="none" opacity="0.45"/>
+          {/* Gray temples */}
+          <path d="M43 70 Q44 54 51 42" stroke="#b0a898" strokeWidth="5.5"
+            fill="none" strokeLinecap="round" opacity="0.78"/>
+          <path d="M157 70 Q156 54 149 42" stroke="#b0a898" strokeWidth="5.5"
+            fill="none" strokeLinecap="round" opacity="0.78"/>
 
-          {/* EYEBROWS */}
+          {/* ── FOREHEAD WRINKLES ── */}
+          <path d="M72 50 Q100 46 128 50"
+            stroke="#d4956a" strokeWidth="1.2" fill="none" opacity="0.32"/>
+          <path d="M76 57 Q100 53 124 57"
+            stroke="#d4956a" strokeWidth="1"   fill="none" opacity="0.26"/>
+
+          {/* ── EYEBROWS (thick, mature) ── */}
           <path
-            d={`M52 ${46 + lBrow} Q70 ${38 + lBrow} 88 ${46 + lBrow}`}
-            stroke={accent} strokeWidth="4.5" fill="none" strokeLinecap="round"
+            d={`M50 ${46 + lBrow} Q70 ${38 + lBrow} 90 ${46 + lBrow}`}
+            stroke="#3d2b1a" strokeWidth="5.5" fill="none" strokeLinecap="round"
           />
           <path
-            d={`M112 ${46 + rBrow} Q130 ${38 + rBrow} 148 ${46 + rBrow}`}
-            stroke={accent} strokeWidth="4.5" fill="none" strokeLinecap="round"
+            d={`M110 ${46 + rBrow} Q130 ${38 + rBrow} 150 ${46 + rBrow}`}
+            stroke="#3d2b1a" strokeWidth="5.5" fill="none" strokeLinecap="round"
           />
 
-          {/* LEFT EYE */}
+          {/* ── LEFT EYE ── */}
           <g transform={`translate(70,68) scale(1,${eyeScaleY}) translate(-70,-68)`}>
-            <ellipse cx="70" cy="68" rx={EYE_R} ry={EYE_R * 0.88}
-              fill={`rgba(255,255,255,${mods.eyeBrightness})`}/>
-            <circle  cx="70" cy="68" r={PUP_R * 1.3} fill={accent} opacity="0.7"/>
-            <circle  cx={70 + pupX} cy={68 + pupY} r={PUP_R} fill="#070d1a"/>
+            <ellipse cx="70" cy="68" rx={EYE_R} ry={EYE_R * 0.82} fill="white"/>
+            <circle  cx="70" cy="68" r={PUP_R * 1.3} fill={accent} opacity="0.72"/>
+            <circle  cx={70 + pupX} cy={68 + pupY} r={PUP_R} fill="#1a0800"/>
             <circle  cx={70 + pupX - PUP_R * 0.35} cy={68 + pupY - PUP_R * 0.38}
               r={PUP_R * 0.32} fill="white"/>
+            {/* Upper eyelid */}
+            <path d={`M ${70 - EYE_R} 68 Q 70 ${68 - EYE_R * 0.82} ${70 + EYE_R} 68`}
+              stroke="#3d2b1a" strokeWidth="2" fill="none"/>
+            {/* Crow's feet */}
+            <path d={`M ${70 + EYE_R * 0.8} ${68 - 5} Q ${70 + EYE_R + 8} ${68} ${70 + EYE_R + 5} ${68 + 9}`}
+              stroke="#d4956a" strokeWidth="1.2" fill="none" opacity="0.42"/>
           </g>
 
-          {/* RIGHT EYE */}
+          {/* ── RIGHT EYE ── */}
           <g transform={`translate(130,68) scale(1,${eyeScaleY}) translate(-130,-68)`}>
-            <ellipse cx="130" cy="68" rx={EYE_R} ry={EYE_R * 0.88}
-              fill={`rgba(255,255,255,${mods.eyeBrightness})`}/>
-            <circle  cx="130" cy="68" r={PUP_R * 1.3} fill={accent} opacity="0.7"/>
-            <circle  cx={130 + pupX} cy={68 + pupY} r={PUP_R} fill="#070d1a"/>
+            <ellipse cx="130" cy="68" rx={EYE_R} ry={EYE_R * 0.82} fill="white"/>
+            <circle  cx="130" cy="68" r={PUP_R * 1.3} fill={accent} opacity="0.72"/>
+            <circle  cx={130 + pupX} cy={68 + pupY} r={PUP_R} fill="#1a0800"/>
             <circle  cx={130 + pupX - PUP_R * 0.35} cy={68 + pupY - PUP_R * 0.38}
               r={PUP_R * 0.32} fill="white"/>
+            <path d={`M ${130 - EYE_R} 68 Q 130 ${68 - EYE_R * 0.82} ${130 + EYE_R} 68`}
+              stroke="#3d2b1a" strokeWidth="2" fill="none"/>
+            <path d={`M ${130 - EYE_R * 0.8} ${68 - 5} Q ${130 - EYE_R - 8} ${68} ${130 - EYE_R - 5} ${68 + 9}`}
+              stroke="#d4956a" strokeWidth="1.2" fill="none" opacity="0.42"/>
           </g>
 
-          {/* MOUTH */}
+          {/* ── NOSE ── */}
+          <path d="M97 80 Q92 96 95 101 Q100 104 105 101 Q108 96 103 80"
+            stroke="#d4956a" strokeWidth="1.8" fill="none" opacity="0.55"/>
+          <ellipse cx="95"  cy="101" rx="5" ry="3.5" fill="#d4956a" opacity="0.28"/>
+          <ellipse cx="105" cy="101" rx="5" ry="3.5" fill="#d4956a" opacity="0.28"/>
+
+          {/* Nasolabial folds */}
+          <path d="M88 103 Q85 110 87 118"
+            stroke="#d4956a" strokeWidth="1.3" fill="none" opacity="0.38"/>
+          <path d="M112 103 Q115 110 113 118"
+            stroke="#d4956a" strokeWidth="1.3" fill="none" opacity="0.38"/>
+
+          {/* ── MOUTH ── */}
           {isReveal && mouthOpen > 0.08 ? (
-            <ellipse cx="100" cy="104"
+            <ellipse cx="100" cy="116"
               rx={18 + mouthOpen * 10} ry={4 + mouthOpen * 14}
-              fill="#060c1a" stroke="#4ade80" strokeWidth="2"/>
+              fill="#4a1a0a" stroke="#4ade80" strokeWidth="2"/>
           ) : isReveal ? (
-            <path d="M62 102 Q100 122 138 102"
+            <path d="M70 114 Q100 132 130 114"
               stroke="#4ade80" strokeWidth="4.5" fill="rgba(74,222,128,0.08)" strokeLinecap="round"/>
           ) : mouthOpen > 0.08 ? (
-            <ellipse cx="100" cy="104"
+            <ellipse cx="100" cy="116"
               rx={18 + mouthOpen * 10} ry={4 + mouthOpen * 14}
-              fill="#060c1a" stroke={accent} strokeWidth="1.5"/>
+              fill="#4a1a0a" stroke={accent} strokeWidth="1.5"/>
           ) : (
             <path
               d={mods.antennaDroop > 0.3
-                ? "M68 108 Q100 100 132 108"
+                ? "M72 119 Q100 111 128 119"
                 : emotion.emotion === "curious"
-                  ? "M68 104 Q88 112 100 107 Q114 102 132 108"
-                  : "M68 104 Q100 114 132 104"}
+                  ? "M72 115 Q90 123 100 119 Q112 114 128 119"
+                  : "M72 114 Q100 126 128 114"}
               stroke={accent} strokeWidth="3.5" fill="none" strokeLinecap="round"
             />
           )}
 
+          {/* Face highlight */}
+          <ellipse cx="82" cy="50" rx="14" ry="18" fill={`url(#hl${gid})`}/>
+
           {/* Fear sweat drop */}
           {fear > 0.75 && (
-            <ellipse cx="150" cy="26" rx="5" ry="8" fill="rgba(96,165,250,0.82)"/>
+            <ellipse cx="152" cy="22" rx="5" ry="8" fill="rgba(96,165,250,0.82)"/>
           )}
         </g>
 

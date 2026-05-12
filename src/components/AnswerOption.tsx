@@ -108,7 +108,7 @@ export const AnswerOption: React.FC<Props> = ({ index, text, image, state, appea
             <span style={{
               fontFamily: "'Arial', sans-serif",
               fontWeight: 800,
-              fontSize:   30,
+              fontSize:   40,
               color:      "#fff",
               lineHeight: 1.2,
               flex:       1,
@@ -136,7 +136,7 @@ export const AnswerOption: React.FC<Props> = ({ index, text, image, state, appea
           <span style={{
             fontFamily: "'Arial', sans-serif",
             fontWeight: 800,
-            fontSize:   32,
+            fontSize:   40,
             color:      "#fff",
             lineHeight: 1.2,
             flex:       1,
