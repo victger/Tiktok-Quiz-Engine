@@ -1,0 +1,5 @@
+edge-tts
+stable-whisper
+numpy
+soundfile
+scipy

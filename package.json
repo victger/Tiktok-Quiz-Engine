@@ -1,0 +1,29 @@
+{
+  "name": "claude-videos",
+  "version": "1.0.0",
+  "description": "Remotion Quiz Engine — TikTok portrait 1080x1920",
+  "scripts": {
+    "studio": "npx remotion studio src/index.ts",
+    "render": "npx remotion render src/index.ts Quiz out/quiz.mp4 --log=verbose",
+    "compositions": "npx remotion compositions src/index.ts",
+    "audio": "python generate-audio.py",
+    "audio:force": "python generate-audio.py --force",
+    "audio:amplitudes": "python generate-audio.py --amplitudes-only"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.431",
+    "@remotion/cli": "4.0.431",
+    "@remotion/media-utils": "4.0.431",
+    "@remotion/player": "4.0.431",
+    "@remotion/renderer": "4.0.431",
+    "@remotion/three": "4.0.431",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "remotion": "4.0.431"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "typescript": "5.0.4"
+  }
+}
