@@ -8,6 +8,10 @@
 ![Music](https://img.shields.io/badge/Music-Procedural%20(copyright--free)-orange)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey)
 
+<p align="center">
+  <img src="docs/preview.png" alt="Quiz video preview" width="320" />
+</p>
+
 ---
 
 ## What is this?
