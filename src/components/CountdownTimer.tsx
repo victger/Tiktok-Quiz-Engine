@@ -1,6 +1,7 @@
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { FPS } from "../engine/timing";
+import { FONT_DISPLAY } from "../fonts";
 
 interface Props {
   countdownFrames: number; // total duration of countdown in frames
@@ -149,7 +150,7 @@ export const CountdownTimer: React.FC<Props> = ({
       >
         <span
           style={{
-            fontFamily: "'Arial Black', sans-serif",
+            fontFamily: FONT_DISPLAY,
             fontWeight: 900,
             fontSize: radius * 0.72,
             lineHeight: 1,
@@ -165,7 +166,7 @@ export const CountdownTimer: React.FC<Props> = ({
         </span>
         <span
           style={{
-            fontFamily: "'Arial', sans-serif",
+            fontFamily: FONT_DISPLAY,
             fontSize: radius * 0.22,
             color: "rgba(255,255,255,0.5)",
             letterSpacing: 2,
@@ -184,7 +185,7 @@ export const CountdownTimer: React.FC<Props> = ({
             top: -24,
             left: "50%",
             transform: `translateX(-50%) translateY(${-flash * 16}px)`,
-            fontFamily: "'Arial Black', sans-serif",
+            fontFamily: FONT_DISPLAY,
             fontWeight: 900,
             fontSize: 28,
             color: "#4ade80",

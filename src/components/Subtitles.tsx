@@ -1,6 +1,7 @@
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import audioData from "../../public/audio/amplitudes.json";
+import { FONT_BODY } from "../fonts";
 
 type TsEntry = { word: string; start: number; end: number };
 const TS_MAP = (audioData as any).words as Record<string, TsEntry[]>;
@@ -141,7 +142,7 @@ export const Subtitles: React.FC<Props> = ({
               flexShrink:      0,
             }}>
               <span style={{
-                fontFamily:    "'Arial Black', sans-serif",
+                fontFamily:    FONT_BODY,
                 fontSize:      isActive ? fsActive : fsOther,
                 fontWeight:    900,
                 color:         "white",

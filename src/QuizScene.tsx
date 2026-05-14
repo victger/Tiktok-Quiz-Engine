@@ -8,6 +8,7 @@ import { Subtitles } from "./components/Subtitles";
 import { getAccentColor, getQuestion, getQuestionTiming, NUM_QUESTIONS, VIDEO_HEIGHT, VIDEO_WIDTH } from "./engine/timing";
 import quizData from "../quiz.json";
 import { ANSWER_COL_W, ANSWER_GAP, ANSWER_ROW_H, ANSWERS_PADDING_X, storeAnswerTops } from "./engine/layout";
+import { FONT_DISPLAY, FONT_BODY } from "./fonts";
 
 interface Props {
   qi: number;
@@ -134,7 +135,7 @@ export const QuizScene: React.FC<Props> = ({ qi }) => {
         </div>
         {q.category && (
           <span style={{
-            fontFamily: "'Arial', sans-serif",
+            fontFamily: FONT_DISPLAY,
             fontWeight: 800,
             fontSize: 20,
             letterSpacing: 2,
@@ -151,48 +152,129 @@ export const QuizScene: React.FC<Props> = ({ qi }) => {
         )}
       </div>
 
-      {/* Next question preview — visible during ENTERTAINMENT */}
+      {/* Next question teaser — visible during ENTERTAINMENT */}
       {hasNextQ && nextQ && phase === "ENTERTAINMENT" && (() => {
-        const previewSp = spring({ frame: Math.max(0, localFrame - timing.entertainmentStart - 10), fps, config: { damping: 14, stiffness: 120 }, durationInFrames: 30 });
+        const entF   = Math.max(0, localFrame - timing.entertainmentStart);
+        const prevSp = spring({ frame: Math.max(0, entF - 6), fps,
+          config: { damping: 14, stiffness: 120 }, durationInFrames: 30 });
+        const teaserOp = interpolate(prevSp, [0, 1], [0, 1]);
+        const teaserY  = interpolate(prevSp, [0, 1], [-28, 0]);
+
+        // Pulsing glow on the border
+        const glowPulse = 0.45 + 0.25 * Math.sin(entF * 0.18);
+
         return (
           <div style={{
-            position: "absolute",
-            top: CARD_TOP - 2,
-            left: PAD_X,
-            right: PAD_X,
-            opacity: interpolate(previewSp, [0, 1], [0, 1]),
-            transform: `translateY(${interpolate(previewSp, [0, 1], [-20, 0])}px)`,
+            position:  "absolute",
+            top:       CARD_TOP - 2,
+            left:      PAD_X,
+            right:     PAD_X,
+            height:    CARD_H,
+            opacity:   teaserOp,
+            transform: `translateY(${teaserY}px)`,
           }}>
             <div style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 20,
-              background: `linear-gradient(135deg,${nextAccent}30,rgba(10,10,30,0.82))`,
-              border: `2px solid ${nextAccent}55`,
-              borderRadius: 24,
-              padding: "18px 28px",
-              boxShadow: `0 0 20px ${nextAccent}30`,
+              height:        "100%",
+              borderRadius:  28,
+              overflow:      "hidden",
+              background:    `linear-gradient(145deg, ${nextAccent}28 0%, rgba(4,4,18,0.95) 55%, ${nextAccent}14 100%)`,
+              border:        `2px solid ${nextAccent}${Math.round(glowPulse * 255).toString(16).padStart(2,"0")}`,
+              boxShadow:     `0 0 60px ${nextAccent}35, 0 12px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.07)`,
+              display:       "flex",
+              flexDirection: "column",
+              alignItems:    "center",
+              justifyContent:"center",
+              gap:           18,
+              position:      "relative",
             }}>
-              <span style={{ fontSize: 40, lineHeight: 1, flexShrink: 0 }}>{nextQ.emoji}</span>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontFamily: "'Arial', sans-serif", fontWeight: 800, fontSize: 20, letterSpacing: 3, textTransform: "uppercase" as const, color: nextAccent, marginBottom: 4 }}>
-                  {texts?.nextQuestion ?? "Question suivante"}
-                </div>
+              {/* Top accent bar */}
+              <div style={{
+                position:     "absolute",
+                top: 0, left: 0, right: 0,
+                height:       13,
+                background:   `linear-gradient(90deg, ${nextAccent}, ${nextAccent}99)`,
+                borderRadius: "28px 28px 0 0",
+                boxShadow:    `0 2px 14px ${nextAccent}66`,
+              }} />
+
+              {/* "PROCHAINE QUESTION" label */}
+              <div style={{
+                display:    "flex",
+                alignItems: "center",
+                gap:        10,
+                marginTop:  10,
+              }}>
                 <div style={{
-                  fontFamily: "'Arial', sans-serif",
-                  fontSize: 30,
-                  fontWeight: 800,
-                  color: "rgba(255,255,255,0.50)",
-                  lineHeight: 1.2,
-                  whiteSpace: "nowrap" as const,
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  filter: "blur(3px)",
+                  width:        8,
+                  height:       8,
+                  borderRadius: "50%",
+                  background:   nextAccent,
+                  boxShadow:    `0 0 10px ${nextAccent}`,
+                  opacity:      0.7 + 0.3 * Math.sin(entF * 0.22),
+                }} />
+                <span style={{
+                  fontFamily:    FONT_DISPLAY,
+                  fontWeight:    800,
+                  fontSize:      18,
+                  letterSpacing: 3.5,
+                  textTransform: "uppercase" as const,
+                  color:         nextAccent,
+                  textShadow:    `0 0 20px ${nextAccent}88`,
                 }}>
-                  {nextQ.question}
-                </div>
+                  {texts?.nextQuestion ?? "Question suivante"}
+                </span>
+                <div style={{
+                  width:        8,
+                  height:       8,
+                  borderRadius: "50%",
+                  background:   nextAccent,
+                  boxShadow:    `0 0 10px ${nextAccent}`,
+                  opacity:      0.7 + 0.3 * Math.sin(entF * 0.22 + 1),
+                }} />
               </div>
-              <span style={{ fontSize: 36, color: nextAccent, flexShrink: 0 }}>›</span>
+
+              {/* Big emoji */}
+              <div style={{
+                fontSize:   72,
+                lineHeight: 1,
+                filter:     `drop-shadow(0 0 18px ${nextAccent}88)`,
+                transform:  `scale(${1 + 0.03 * Math.sin(entF * 0.12)})`,
+              }}>
+                {nextQ.emoji}
+              </div>
+
+              {/* Blurred question text */}
+              <div style={{
+                padding:       "0 36px",
+                textAlign:     "center",
+                fontFamily:    FONT_BODY,
+                fontWeight:    900,
+                fontSize:      36,
+                color:         "rgba(255,255,255,0.55)",
+                lineHeight:    1.25,
+                filter:        "blur(5px)",
+                userSelect:    "none",
+                overflow:      "hidden",
+                display:       "-webkit-box",
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: "vertical" as const,
+              } as React.CSSProperties}>
+                {nextQ.question}
+              </div>
+
+              {/* Bottom "reveal soon" dots */}
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                {[0, 1, 2].map(d => (
+                  <div key={d} style={{
+                    width:        10,
+                    height:       10,
+                    borderRadius: "50%",
+                    background:   nextAccent,
+                    opacity:      0.2 + 0.7 * ((Math.sin(entF * 0.25 - d * 0.9) + 1) / 2),
+                    boxShadow:    `0 0 8px ${nextAccent}`,
+                  }} />
+                ))}
+              </div>
             </div>
           </div>
         );
@@ -245,7 +327,7 @@ export const QuizScene: React.FC<Props> = ({ qi }) => {
           {/* Question text */}
           <p style={{
             margin:      0,
-            fontFamily:  "'Arial Black', sans-serif",
+            fontFamily:  FONT_BODY,
             fontWeight:  900,
             fontSize:    44,
             color:       "#0f172a",

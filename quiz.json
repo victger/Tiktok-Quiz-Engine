@@ -145,7 +145,7 @@
     {
       "question": "Quelle est la nationalité de Cristiano Ronaldo ?",
       "questionImage": "public/media/ronaldo.webp",
-      "emoji": "🇵🇹",
+      "emoji": "",
       "category": "Joueur",
       "answers": [
         "Espagnole",

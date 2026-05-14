@@ -1,6 +1,7 @@
 import React from "react";
 import { Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { ANSWER_ROW_H } from "../engine/layout";
+import { FONT_BODY } from "../fonts";
 
 const OPTION_LETTERS = ["A", "B", "C", "D"];
 const CARD_COLORS    = ["#e8433a", "#1a6fd4", "#f0a500", "#2da84e"];
@@ -106,7 +107,7 @@ export const AnswerOption: React.FC<Props> = ({ index, text, image, state, appea
             gap:         12,
           }}>
             <span style={{
-              fontFamily: "'Arial', sans-serif",
+              fontFamily: FONT_BODY,
               fontWeight: 800,
               fontSize:   40,
               color:      "#fff",
@@ -134,7 +135,7 @@ export const AnswerOption: React.FC<Props> = ({ index, text, image, state, appea
           gap:            16,
         }}>
           <span style={{
-            fontFamily: "'Arial', sans-serif",
+            fontFamily: FONT_BODY,
             fontWeight: 800,
             fontSize:   40,
             color:      "#fff",

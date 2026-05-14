@@ -11,7 +11,7 @@ Usage:
   python generate-audio.py --only q1,reveal2,bgm   # plusieurs clés
   python generate-audio.py --amplitudes-only       # recalculer amplitudes.json sans TTS
 
-Clés disponibles : q1..qN, reveal1..N, entertainment1..N, bgm, tension, intro, outro, engagement
+Clés disponibles : q1..qN, reveal1..N, entertainment1..N, bgm, tension, intro, outro, engagement, correct
 """
 
 import asyncio
@@ -63,10 +63,12 @@ if "--only" in sys.argv:
 AMBIENT_KEYS = {"bgm", "tension"}
 
 # Ce qu'on doit faire selon les flags
-TTS_REQUESTED  = not AMPLITUDES_ONLY and (not ONLY_KEYS or not ONLY_KEYS.issubset(AMBIENT_KEYS))
+_SFX_KEYS      = AMBIENT_KEYS | {"correct"}
+TTS_REQUESTED  = not AMPLITUDES_ONLY and (not ONLY_KEYS or not ONLY_KEYS.issubset(_SFX_KEYS))
 BGM_REQUESTED  = not AMPLITUDES_ONLY and (not ONLY_KEYS or "bgm"     in ONLY_KEYS)
 TENS_REQUESTED = not AMPLITUDES_ONLY and (not ONLY_KEYS or "tension" in ONLY_KEYS)
-AMP_REQUESTED  = not (bool(ONLY_KEYS) and ONLY_KEYS.issubset(AMBIENT_KEYS))
+CORR_REQUESTED = not AMPLITUDES_ONLY and (not ONLY_KEYS or "correct" in ONLY_KEYS)
+AMP_REQUESTED  = not (bool(ONLY_KEYS) and ONLY_KEYS.issubset(_SFX_KEYS))
 
 # ─── Helpers texte ────────────────────────────────────────────────────────────
 def strip_emotion_tags(text: str) -> str:
@@ -186,6 +188,41 @@ def run_ambient(script: str, out_mp3: str):
         return
     subprocess.run([sys.executable, os.path.join(SCRIPT_DIR, script)], check=False)
 
+
+def _generate_correct_sfx(out_mp3: str):
+    if os.path.exists(out_mp3) and not FORCE and not ONLY_KEYS:
+        print(f"  ✓  correct.mp3 (existant)", flush=True)
+        return
+    import numpy as np
+    import tempfile
+    import scipy.io.wavfile as wf
+
+    SR, DUR = 44100, 0.55
+    t       = np.linspace(0, DUR, int(SR * DUR), endpoint=False)
+    freqs   = [523.25, 659.25, 783.99]  # C5, E5, G5 — accord Do majeur
+    wave    = sum(np.sin(2 * np.pi * f * t) for f in freqs) / len(freqs)
+
+    # Enveloppe ADSR
+    env = np.ones_like(t)
+    A, D, S, R = 0.01, 0.05, 0.6, 0.15
+    att = int(A * SR); dec = int(D * SR); rel = int(R * SR)
+    env[:att]           = np.linspace(0, 1, att)
+    env[att:att + dec]  = np.linspace(1, S, dec)
+    env[-rel:]          = np.linspace(S, 0, rel)
+
+    pcm = (wave * env * 0.7 * 32767).astype(np.int16)
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tf:
+        tmp_wav = tf.name
+    try:
+        wf.write(tmp_wav, SR, pcm)
+        subprocess.run(["ffmpeg", "-y", "-i", tmp_wav, out_mp3], capture_output=True, check=True)
+        print(f"  ✅ correct.mp3", flush=True)
+    except Exception as e:
+        print(f"  ❌ Erreur correct.mp3 : {e}", flush=True)
+    finally:
+        if os.path.exists(tmp_wav):
+            os.unlink(tmp_wav)
+
 # ─── Exécution ────────────────────────────────────────────────────────────────
 
 if BGM_REQUESTED:
@@ -195,6 +232,10 @@ if BGM_REQUESTED:
 if TENS_REQUESTED:
     print("\n── Tension ──────────────────────────────────────────────────", flush=True)
     run_ambient("generate-tension.py", os.path.join(AUDIO_DIR, "tension.mp3"))
+
+if CORR_REQUESTED:
+    print("\n── Correct SFX ──────────────────────────────────────────────", flush=True)
+    _generate_correct_sfx(os.path.join(AUDIO_DIR, "correct.mp3"))
 
 if TTS_REQUESTED:
     print(f"\n── TTS + Whisper  (voix : {VOICE}) ──────────────────────────", flush=True)

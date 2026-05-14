@@ -1,5 +1,6 @@
 import React from "react";
 import { Composition } from "remotion";
+import "./fonts";
 import { FPS, getTotalDurationFrames, VIDEO_HEIGHT, VIDEO_WIDTH } from "./engine/timing";
 import { QuizVideo } from "./QuizVideo";
 

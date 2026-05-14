@@ -2,50 +2,53 @@ import React from "react";
 import { spring, interpolate, useVideoConfig } from "remotion";
 import { getAccentColor, getQuestion, NUM_QUESTIONS } from "../engine/timing";
 import { ANSWERS_PADDING_X, VIDEO_WIDTH } from "../engine/layout";
-
-const CARD_H   = 195;
-const CARD_GAP = 14;
+import { FONT_DISPLAY, FONT_BODY } from "../fonts";
 
 const STRIP_X = ANSWERS_PADDING_X;
 const STRIP_W = VIDEO_WIDTH - ANSWERS_PADDING_X * 2;
-const STRIP_Y = 740;
-const STRIP_H = 860; // ~4 cards
 
-const COL_GAP = 10;
-const INNER_W = STRIP_W - 40; // 20px padding each side
-const colW    = (INNER_W - COL_GAP) / 2;
-const LABELS  = ["A", "B", "C", "D"];
+// Colors matching AnswerOption gradients
+const PILL_BG     = [
+  "linear-gradient(90deg,rgba(127,29,29,0.55),rgba(220,38,38,0.22))",
+  "linear-gradient(90deg,rgba(30,58,138,0.55),rgba(37,99,235,0.22))",
+  "linear-gradient(90deg,rgba(120,53,15,0.55),rgba(217,119,6,0.22))",
+  "linear-gradient(90deg,rgba(20,83,45,0.55),rgba(22,163,74,0.22))",
+];
+const PILL_BORDER = ["#dc262650","#2563eb50","#d9770650","#16a34a50"];
+const PILL_LETTER = ["#f87171","#60a5fa","#fbbf24","#4ade80"];
+const LABELS      = ["A","B","C","D"];
 
-// Simple answer pill — all shown cards are future questions
-const AnswerPill: React.FC<{ letter: string; text: string; accent: string; isNext: boolean }> = (
-  { letter, text, accent, isNext }
-) => (
+const AnswerPill: React.FC<{
+  letter: string;
+  text:   string;
+  lIdx:   number;
+  accent: string;
+}> = ({ letter, text, lIdx, accent }) => (
   <div style={{
-    height:       40,
-    borderRadius: 10,
-    border:       `1.5px solid ${isNext ? `${accent}50` : "rgba(255,255,255,0.13)"}`,
-    background:   isNext ? `${accent}18` : "rgba(255,255,255,0.05)",
-    display:      "flex",
-    alignItems:   "center",
-    justifyContent: "center",
-    gap:          8,
-    padding:      "0 12px",
-    overflow:     "hidden",
+    height:         44,
+    borderRadius:   10,
+    border:         `1.5px solid ${PILL_BORDER[lIdx]}`,
+    background:     PILL_BG[lIdx],
+    display:        "flex",
+    alignItems:     "center",
+    gap:            8,
+    padding:        "0 12px",
+    overflow:       "hidden",
   }}>
     <span style={{
-      fontFamily: "'Arial', sans-serif",
-      fontWeight: 800,
-      fontSize:   13,
-      color:      isNext ? accent : "rgba(255,255,255,0.45)",
-      flexShrink: 0,
+      fontFamily:  FONT_DISPLAY,
+      fontWeight:  900,
+      fontSize:    14,
+      color:       PILL_LETTER[lIdx],
+      flexShrink:  0,
     }}>
       {letter}
     </span>
     <span style={{
-      fontFamily:   "'Arial', sans-serif",
+      fontFamily:   FONT_BODY,
       fontWeight:   700,
-      fontSize:     16,
-      color:        isNext ? "rgba(255,255,255,0.88)" : "rgba(255,255,255,0.55)",
+      fontSize:     17,
+      color:        "rgba(255,255,255,0.82)",
       whiteSpace:   "nowrap",
       overflow:     "hidden",
       textOverflow: "ellipsis",
@@ -61,10 +64,9 @@ interface Props {
   topY?:      number;
 }
 
-export const UpcomingQueueStrip: React.FC<Props> = ({ qi, localFrame, topY }) => {
+export const UpcomingQueueStrip: React.FC<Props> = ({ qi, localFrame, topY = 1540 }) => {
   const { fps } = useVideoConfig();
 
-  // Only render questions that come AFTER the current one
   const upcoming = Array.from(
     { length: Math.max(0, NUM_QUESTIONS - qi - 1) },
     (_, j) => qi + 1 + j,
@@ -78,125 +80,211 @@ export const UpcomingQueueStrip: React.FC<Props> = ({ qi, localFrame, topY }) =>
     <div style={{
       position:        "absolute",
       left:            STRIP_X,
-      top:             topY ?? STRIP_Y,
+      top:             topY,
       width:           STRIP_W,
-      height:          STRIP_H,
-      overflow:        "hidden",
       opacity:         fadeIn,
-      maskImage:       "linear-gradient(to bottom, transparent 0, black 16px, black 822px, transparent 860px)",
-      WebkitMaskImage: "linear-gradient(to bottom, transparent 0, black 16px, black 822px, transparent 860px)",
+      display:         "flex",
+      flexDirection:   "column",
+      gap:             10,
+      maskImage:       "linear-gradient(to bottom, black 0%, black 85%, transparent 100%)",
+      WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 85%, transparent 100%)",
     }}>
-      <div style={{ paddingTop: 8 }}>
-        {upcoming.map((i, rank) => {
-          const q      = getQuestion(i);
-          const accent = getAccentColor(i);
-          const isNext = rank === 0; // first upcoming = highlighted
+      {upcoming.map((i, rank) => {
+        const q      = getQuestion(i);
+        const accent = getAccentColor(i);
+        const isNext = rank === 0;
 
-          // Each card slides in with a small stagger
-          const entryFr = Math.max(0, localFrame - rank * 8);
-          const entrySp = spring({ frame: entryFr, fps,
-            config: { damping: 16, stiffness: 110, mass: 0.9 }, durationInFrames: 30 });
-          const cardOp  = interpolate(entrySp, [0, 1], [0, 1]);
-          const cardY   = interpolate(entrySp, [0, 1], [24, 0]);
+        const entryFr = Math.max(0, localFrame - rank * 10);
+        const entrySp = spring({ frame: entryFr, fps,
+          config: { damping: 16, stiffness: 110, mass: 0.9 }, durationInFrames: 30 });
+        const cardOp = interpolate(entrySp, [0, 1], [0, 1]);
+        const cardY  = interpolate(entrySp, [0, 1], [20, 0]);
 
+        if (isNext) {
+          /* ── FEATURED "NEXT" CARD ── */
           return (
-            <div
-              key={i}
-              style={{
-                marginBottom:  CARD_GAP,
-                borderRadius:  20,
-                padding:       "16px 20px",
-                background:    isNext
-                  ? `linear-gradient(160deg, ${accent}38, rgba(8,8,24,0.92))`
-                  : "rgba(255,255,255,0.05)",
-                border:        `1.5px solid ${isNext ? `${accent}65` : "rgba(255,255,255,0.11)"}`,
-                boxShadow:     isNext ? `0 6px 32px ${accent}28` : "none",
-                opacity:       isNext ? cardOp : cardOp * 0.72,
-                transform:     `translateY(${cardY}px)`,
+            <div key={i} style={{
+              opacity:       cardOp,
+              transform:     `translateY(${cardY}px)`,
+              borderRadius:  22,
+              overflow:      "hidden",
+              background:    `linear-gradient(145deg, ${accent}35 0%, rgba(6,6,20,0.92) 60%)`,
+              border:        `1.5px solid ${accent}60`,
+              boxShadow:     `0 8px 40px ${accent}28, inset 0 1px 0 rgba(255,255,255,0.08)`,
+              display:       "flex",
+              flexDirection: "row",
+            }}>
+              {/* Left accent stripe */}
+              <div style={{
+                width:      5,
+                flexShrink: 0,
+                background: `linear-gradient(to bottom, ${accent}, ${accent}44)`,
+              }} />
+
+              <div style={{
+                flex:          1,
+                padding:       "16px 18px 16px 16px",
                 display:       "flex",
                 flexDirection: "column",
-                alignItems:    "center",   // ← centrage horizontal
+                alignItems:    "center",
                 gap:           10,
-                overflow:      "hidden",
-              }}
-            >
-              {/* Header row — centré */}
-              <div style={{
-                display:        "flex",
-                alignItems:     "center",
-                justifyContent: "center",
-                gap:            10,
-                width:          "100%",
               }}>
-                {isNext && (
-                  <span style={{
-                    fontFamily:    "'Arial', sans-serif",
-                    fontWeight:    800,
-                    fontSize:      12,
-                    letterSpacing: 2.5,
-                    textTransform: "uppercase",
-                    color:         accent,
-                    background:    `${accent}22`,
+                {/* Header row — centré */}
+                <div style={{
+                  display:        "flex",
+                  alignItems:     "center",
+                  justifyContent: "center",
+                  gap:            10,
+                  width:          "100%",
+                }}>
+                  {/* NEXT badge */}
+                  <div style={{
+                    background:    `${accent}28`,
                     border:        `1px solid ${accent}55`,
                     borderRadius:  20,
                     padding:       "3px 10px",
-                    flexShrink:    0,
+                    display:       "flex",
+                    alignItems:    "center",
+                    gap:           5,
                   }}>
-                    Suivant
+                    <div style={{
+                      width:        6,
+                      height:       6,
+                      borderRadius: "50%",
+                      background:   accent,
+                      boxShadow:    `0 0 6px ${accent}`,
+                      flexShrink:   0,
+                    }} />
+                    <span style={{
+                      fontFamily:    FONT_DISPLAY,
+                      fontWeight:    800,
+                      fontSize:      11,
+                      letterSpacing: 2,
+                      textTransform: "uppercase" as const,
+                      color:         accent,
+                    }}>
+                      Suivant
+                    </span>
+                  </div>
+
+                  <span style={{ fontSize: 26, lineHeight: 1 }}>{q.emoji}</span>
+
+                  {/* Q number */}
+                  <span style={{
+                    fontFamily:    FONT_DISPLAY,
+                    fontWeight:    800,
+                    fontSize:      12,
+                    letterSpacing: 1.5,
+                    textTransform: "uppercase" as const,
+                    color:         "rgba(255,255,255,0.40)",
+                  }}>
+                    Q{i + 1}
                   </span>
-                )}
-                <span style={{ fontSize: 22, lineHeight: 1, flexShrink: 0 }}>{q.emoji}</span>
-                <span style={{
-                  fontFamily:    "'Arial', sans-serif",
-                  fontWeight:    800,
-                  fontSize:      15,
-                  letterSpacing: 1.5,
-                  textTransform: "uppercase",
-                  color:         isNext ? accent : "rgba(255,255,255,0.42)",
+                </div>
+
+                {/* Question text — centré */}
+                <div style={{
+                  fontFamily:      FONT_BODY,
+                  fontWeight:      900,
+                  fontSize:        22,
+                  lineHeight:      1.3,
+                  textAlign:       "center",
+                  color:           "rgba(255,255,255,0.92)",
+                  display:         "-webkit-box",
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: "vertical" as const,
+                  overflow:        "hidden",
+                  width:           "100%",
+                } as React.CSSProperties}>
+                  {q.question}
+                </div>
+
+                {/* Answer pills 2×2 */}
+                <div style={{
+                  display:             "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap:                 6,
+                  width:               "100%",
                 }}>
-                  Q{i + 1} · {q.category}
-                </span>
-              </div>
-
-              {/* Question text — centré, lisible */}
-              <div style={{
-                fontFamily:   "'Arial Black', sans-serif",
-                fontWeight:   900,
-                fontSize:     isNext ? 24 : 20,
-                lineHeight:   1.25,
-                textAlign:    "center",
-                color:        isNext ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.55)",
-                overflow:     "hidden",
-                display:      "-webkit-box",
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: "vertical",
-                width:        "100%",
-                userSelect:   "none",
-              } as React.CSSProperties}>
-                {q.question}
-              </div>
-
-              {/* 2×2 answer grid */}
-              <div style={{
-                display:             "grid",
-                gridTemplateColumns: `${colW}px ${colW}px`,
-                gap:                 `6px ${COL_GAP}px`,
-                width:               "100%",
-              }}>
-                {q.answers.map((ans, ai) => (
-                  <AnswerPill
-                    key={ai}
-                    letter={LABELS[ai]}
-                    text={ans}
-                    accent={accent}
-                    isNext={isNext}
-                  />
-                ))}
+                  {q.answers.map((ans, ai) => (
+                    <AnswerPill
+                      key={ai}
+                      letter={LABELS[ai]}
+                      text={ans}
+                      lIdx={ai}
+                      accent={accent}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
           );
-        })}
-      </div>
+        }
+
+        /* ── COMPACT "LATER" CARD ── */
+        return (
+          <div key={i} style={{
+            opacity:        cardOp * 0.65,
+            transform:      `translateY(${cardY}px)`,
+            borderRadius:   14,
+            background:     "rgba(255,255,255,0.05)",
+            border:         "1.5px solid rgba(255,255,255,0.10)",
+            padding:        "10px 16px",
+            display:        "flex",
+            alignItems:     "center",
+            justifyContent: "center",
+            gap:            12,
+          }}>
+            {/* Rank badge */}
+            <div style={{
+              width:          28,
+              height:         28,
+              borderRadius:   "50%",
+              background:     `${accent}25`,
+              border:         `1px solid ${accent}40`,
+              display:        "flex",
+              alignItems:     "center",
+              justifyContent: "center",
+              flexShrink:     0,
+            }}>
+              <span style={{
+                fontFamily: FONT_DISPLAY,
+                fontWeight: 900,
+                fontSize:   13,
+                color:      accent,
+              }}>
+                {rank + 1}
+              </span>
+            </div>
+
+            <span style={{ fontSize: 20, lineHeight: 1, flexShrink: 0 }}>{q.emoji}</span>
+
+            <span style={{
+              fontFamily:   FONT_BODY,
+              fontWeight:   700,
+              fontSize:     17,
+              color:        "rgba(255,255,255,0.55)",
+              whiteSpace:   "nowrap",
+              overflow:     "hidden",
+              textOverflow: "ellipsis",
+              maxWidth:     500,
+            }}>
+              {q.question}
+            </span>
+
+            <span style={{
+              fontFamily:    FONT_DISPLAY,
+              fontWeight:    800,
+              fontSize:      12,
+              letterSpacing: 1,
+              color:         `${accent}99`,
+              flexShrink:    0,
+            }}>
+              Q{i + 1}
+            </span>
+          </div>
+        );
+      })}
     </div>
   );
 };

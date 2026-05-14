@@ -3,16 +3,17 @@
   "version": "1.0.0",
   "description": "Remotion Quiz Engine — TikTok portrait 1080x1920",
   "scripts": {
-    "studio": "npx remotion studio src/index.ts",
-    "render": "npx remotion render src/index.ts Quiz out/quiz.mp4 --log=verbose",
-    "compositions": "npx remotion compositions src/index.ts",
-    "audio": "python generate-audio.py",
-    "audio:force": "python generate-audio.py --force",
-    "audio:amplitudes": "python generate-audio.py --amplitudes-only"
+    "audio":           "python generate-audio.py",
+    "audio:force":     "python generate-audio.py --force",
+    "audio:amplitudes":"python generate-audio.py --amplitudes-only",
+    "studio":          "npx remotion studio src/index.ts",
+    "render":          "npx remotion render src/index.ts Quiz out/quiz.mp4 --log=verbose",
+    "compositions":    "npx remotion compositions src/index.ts"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.431",
     "@remotion/cli": "4.0.431",
+    "@remotion/google-fonts": "^4.0.431",
     "@remotion/media-utils": "4.0.431",
     "@remotion/player": "4.0.431",
     "@remotion/renderer": "4.0.431",
