@@ -1,6 +1,6 @@
 import React from "react";
 import { spring, interpolate, useVideoConfig } from "remotion";
-import { getAccentColor, getQuestion, NUM_QUESTIONS } from "../engine/timing";
+import { getAccentColor, getQuestion, numQuestions } from "../engine/timing";
 import { ANSWERS_PADDING_X, VIDEO_WIDTH } from "../engine/layout";
 import { FONT_DISPLAY, FONT_BODY } from "../fonts";
 
@@ -68,7 +68,7 @@ export const UpcomingQueueStrip: React.FC<Props> = ({ qi, localFrame, topY = 154
   const { fps } = useVideoConfig();
 
   const upcoming = Array.from(
-    { length: Math.max(0, NUM_QUESTIONS - qi - 1) },
+    { length: Math.max(0, numQuestions() - qi - 1) },
     (_, j) => qi + 1 + j,
   );
 

@@ -5,8 +5,7 @@ import { Host } from "./components/Host";
 import { TimerBar } from "./components/TimerBar";
 import { UpcomingQueueStrip } from "./components/UpcomingQueueStrip";
 import { Subtitles } from "./components/Subtitles";
-import { getAccentColor, getQuestion, getQuestionTiming, NUM_QUESTIONS, VIDEO_HEIGHT, VIDEO_WIDTH } from "./engine/timing";
-import quizData from "../quiz.json";
+import { getAccentColor, getQuestion, getQuestionTiming, numQuestions, VIDEO_HEIGHT, VIDEO_WIDTH, getQuiz, hasStaticFile } from "./engine/timing";
 import { ANSWER_COL_W, ANSWER_GAP, ANSWER_ROW_H, ANSWERS_PADDING_X, storeAnswerTops } from "./engine/layout";
 import { FONT_DISPLAY, FONT_BODY } from "./fonts";
 
@@ -70,7 +69,8 @@ export const QuizScene: React.FC<Props> = ({ qi }) => {
   // Layout — card grows when there's a question image
   const PAD_X = ANSWERS_PADDING_X;
   const CARD_TOP = 90;
-  const CARD_H = q.questionImage ? 520 : 268;
+  const qImage = hasStaticFile(q.questionImage) ? q.questionImage! : null;
+  const CARD_H = qImage ? 520 : 268;
   const TIMER_TOP = CARD_TOP + CARD_H + 24;
   const ANSWERS_TOP = TIMER_TOP + 24 + 28;
   const SUBTITLE_TOP = ANSWERS_TOP + 2 * ANSWER_ROW_H + ANSWER_GAP;
@@ -95,10 +95,10 @@ export const QuizScene: React.FC<Props> = ({ qi }) => {
 
   // Next question preview
   const nextQi = qi + 1;
-  const hasNextQ = nextQi < NUM_QUESTIONS;
+  const hasNextQ = nextQi < numQuestions();
   const nextQ = hasNextQ ? getQuestion(nextQi) : null;
   const nextAccent = hasNextQ ? getAccentColor(nextQi) : "#fff";
-  const texts = (quizData as any).texts;
+  const texts = getQuiz().texts;
 
   return (
     <div style={{
@@ -119,7 +119,7 @@ export const QuizScene: React.FC<Props> = ({ qi }) => {
         justifyContent: "space-between",
       }}>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          {Array.from({ length: NUM_QUESTIONS }).map((_, i) => (
+          {Array.from({ length: numQuestions() }).map((_, i) => (
             <div key={i} style={{
               height: 10,
               width: i === qi ? 42 : 18,
@@ -338,8 +338,8 @@ export const QuizScene: React.FC<Props> = ({ qi }) => {
           </p>
 
           {/* Image — fits entirely, any aspect ratio */}
-          {q.questionImage && (() => {
-            const imgPath = staticFile(q.questionImage.replace(/^public\//, ""));
+          {qImage && (() => {
+            const imgPath = staticFile(qImage.replace(/^public\//, ""));
             return (
               <div style={{ position: "relative", width: "100%", height: 312 }}>
                 <div style={{
@@ -409,7 +409,7 @@ export const QuizScene: React.FC<Props> = ({ qi }) => {
               <AnswerOption
                 index={i}
                 text={ans}
-                image={q.answerImages?.[i]}
+                image={hasStaticFile(q.answerImages?.[i]) ? q.answerImages?.[i] : null}
                 state={getOptionState(i)}
                 appearFrame={optionAppearFrames[i]}
                 accentColor={accentColor}
@@ -517,7 +517,7 @@ export const QuizScene: React.FC<Props> = ({ qi }) => {
       <UpcomingQueueStrip qi={qi} localFrame={localFrame} topY={STRIP_TOP} />
 
       {/* Karaoke subtitles — just below the answer cards */}
-      {(quizData.meta as any).subtitles && (
+      {getQuiz().meta.subtitles && (
         <div style={{
           position:     "absolute",
           left:         0,

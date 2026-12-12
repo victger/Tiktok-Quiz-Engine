@@ -1,6 +1,18 @@
-import quizData from "../../quiz.json";
+import { getStaticFiles } from "remotion";
 import amplitudeData from "../../public/audio/amplitudes.json";
-import { QuizQuestion } from "./types";
+import { QuizData, QuizQuestion } from "./schema";
+
+// Quiz actif : fourni par les props de la composition (éditables dans Studio).
+let quiz: QuizData;
+export function setQuiz(q: QuizData): void { quiz = q; }
+export function getQuiz(): QuizData { return quiz; }
+
+/** Vrai si le fichier existe dans public/ (accepte le préfixe "public/"). */
+export function hasStaticFile(path: string | null | undefined): boolean {
+  if (!path) return false;
+  const name = path.replace(/^\/?public\//, "");
+  return getStaticFiles().some((f) => f.name === name);
+}
 
 export const FPS = 60;
 export const VIDEO_WIDTH = 1080;
@@ -12,12 +24,12 @@ export const ANSWERS_APPEAR_FRAMES = 180;  // 3s — answers appear one by one
 
 function secToFrames(s: number) { return Math.round(s * FPS); }
 
-const TIMING = quizData.timing;
-export const INTRO_FRAMES = secToFrames(TIMING.introSeconds ?? 0);
-export const OUTRO_FRAMES = secToFrames(TIMING.outroSeconds ?? 0);
-export const ENGAGEMENT_FRAMES = secToFrames(TIMING.engagementSeconds ?? 0);
-export const REVEAL_MIN_FRAMES = secToFrames(TIMING.revealSeconds ?? 1.5);
-export const ENTERTAINMENT_MIN_FRAMES = secToFrames(TIMING.transitionSeconds ?? 1.5);
+const TIMING = () => quiz.timing;
+export const introFrames = () => secToFrames(TIMING().introSeconds ?? 0);
+export const outroFrames = () => secToFrames(TIMING().outroSeconds ?? 0);
+export const engagementFrames = () => secToFrames(TIMING().engagementSeconds ?? 0);
+const revealMinFrames = () => secToFrames(TIMING().revealSeconds ?? 1.5);
+const entertainmentMinFrames = () => secToFrames(TIMING().transitionSeconds ?? 1.5);
 
 type AmplitudeMap = Record<string, number[]>;
 const AMP = amplitudeData as unknown as AmplitudeMap;
@@ -47,7 +59,6 @@ export interface QuestionTiming {
 }
 
 export function getQuestionTiming(qi: number): QuestionTiming {
-  const q = quizData.questions[qi] as QuizQuestion;
   const immediateMode = true;
 
   const qKey = `q${qi + 1}`;
@@ -58,9 +69,9 @@ export function getQuestionTiming(qi: number): QuestionTiming {
   const revealAudioFrames = ampFrames(revealKey);
   const entertainmentAudioFrames = ampFrames(entKey);
 
-  const countdownFrames = secToFrames(TIMING.displaySeconds);
-  const revealFrames = Math.max(revealAudioFrames, REVEAL_MIN_FRAMES);
-  const entertainmentFrames = ENTERTAINMENT_MIN_FRAMES;
+  const countdownFrames = secToFrames(TIMING().displaySeconds);
+  const revealFrames = Math.max(revealAudioFrames, revealMinFrames());
+  const entertainmentFrames = entertainmentMinFrames();
 
   if (immediateMode) {
     const countdownStart = 0;
@@ -105,7 +116,7 @@ export function getQuestionTiming(qi: number): QuestionTiming {
 }
 
 export function getQuestionGlobalStart(qi: number): number {
-  let offset = INTRO_FRAMES;
+  let offset = introFrames();
   for (let i = 0; i < qi; i++) {
     offset += getQuestionTiming(i).totalFrames;
   }
@@ -113,12 +124,12 @@ export function getQuestionGlobalStart(qi: number): number {
 }
 
 export function getTotalDurationFrames(): number {
-  let total = INTRO_FRAMES;
-  for (let i = 0; i < quizData.questions.length; i++) {
+  let total = introFrames();
+  for (let i = 0; i < quiz.questions.length; i++) {
     total += getQuestionTiming(i).totalFrames;
   }
-  if (ENGAGEMENT_FRAMES > 0) total += ENGAGEMENT_FRAMES;
-  total += OUTRO_FRAMES;
+  total += engagementFrames();
+  total += outroFrames();
   return total;
 }
 
@@ -128,10 +139,10 @@ export function getAmplitude(key: string, frame: number): number {
   return arr[frame];
 }
 
-export const NUM_QUESTIONS = quizData.questions.length;
+export const numQuestions = () => quiz.questions.length;
 
 export function getQuestion(qi: number): QuizQuestion {
-  return quizData.questions[qi] as QuizQuestion;
+  return quiz.questions[qi];
 }
 
 // Accent colour palette — one per question

@@ -6,8 +6,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { NUM_QUESTIONS } from "../engine/timing";
-import quizData from "../../quiz.json";
+import { numQuestions, getQuiz } from "../engine/timing";
 
 interface Props {
   questionsRemaining: number;
@@ -38,7 +37,7 @@ export const EngagementScene: React.FC<Props> = ({ questionsRemaining }) => {
   const glowAlpha = 0.55 + Math.sin(frame * 0.16) * 0.20;
 
   const progressOp = interpolate(frame, [40, 60], [0, 1], { extrapolateRight: "clamp" });
-  const doneBefore = NUM_QUESTIONS - questionsRemaining;
+  const doneBefore = numQuestions() - questionsRemaining;
 
   const engT     = frame / fps;
   const engTiltX = Math.sin(engT * 0.19) * 2.2;
@@ -90,7 +89,7 @@ export const EngagementScene: React.FC<Props> = ({ questionsRemaining }) => {
                 letterSpacing: -1,
               }}
             >
-              {(quizData as any).texts?.engagementTitle ?? "T'as aimé ce quiz ?"}
+              {getQuiz().engagementScene?.title ?? "T'as aimé ce quiz ?"}
             </div>
             <div style={{ fontSize: 60, lineHeight: 1, marginTop: 6 }}>🔥</div>
           </div>
@@ -206,7 +205,7 @@ export const EngagementScene: React.FC<Props> = ({ questionsRemaining }) => {
           {/* Progress bar + text */}
           <div style={{ opacity: progressOp, display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
             <div style={{ display: "flex", gap: 10 }}>
-              {Array.from({ length: NUM_QUESTIONS }).map((_, i) => {
+              {Array.from({ length: numQuestions() }).map((_, i) => {
                 const done = i < doneBefore;
                 return (
                   <div

@@ -1,23 +1,29 @@
 import React from "react";
 import { Audio, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { QuizData } from "./engine/schema";
 import { Background } from "./components/Background";
 import {
-  INTRO_FRAMES,
-  NUM_QUESTIONS,
-  OUTRO_FRAMES,
+  introFrames,
+  numQuestions,
+  outroFrames,
   getQuestion,
   getQuestionGlobalStart,
   getQuestionTiming,
   getTotalDurationFrames,
+  hasStaticFile,
+  setQuiz,
 } from "./engine/timing";
 import { IntroScene } from "./scenes/IntroScene";
 import { QuizScene } from "./QuizScene";
 
 const BGM_VOLUME = 0.08;
 
-export const QuizVideo: React.FC = () => {
-  const frame = useCurrentFrame();
-  const totalFrames = getTotalDurationFrames();
+// Joue le son seulement s'il existe dans public/ (l'audio est optionnel).
+const SafeAudio: React.FC<{ file: string; volume?: number; loop?: boolean }> = ({ file, ...rest }) =>
+  hasStaticFile(file) ? <Audio src={staticFile(file)} {...rest} /> : null;
+
+export const QuizVideo: React.FC<QuizData> = (props) => {
+  setQuiz(props);
 
   return (
     <div style={{ width: "100%", height: "100%", overflow: "hidden" }}>
@@ -25,22 +31,22 @@ export const QuizVideo: React.FC = () => {
       <Background />
 
       {/* BGM loop */}
-      <Audio
-        src={staticFile("audio/bgm.mp3")}
+      <SafeAudio
+        file={"audio/bgm.mp3"}
         volume={BGM_VOLUME}
         loop
       />
 
       {/* Intro scene */}
-      {INTRO_FRAMES > 0 && (
-        <Sequence from={0} durationInFrames={INTRO_FRAMES} name="Intro">
+      {introFrames() > 0 && (
+        <Sequence from={0} durationInFrames={introFrames()} name="Intro">
           <IntroScene />
-          <Audio src={staticFile("audio/intro.mp3")} volume={1} />
+          <SafeAudio file={"audio/intro.mp3"} volume={1} />
         </Sequence>
       )}
 
       {/* Question scenes */}
-      {Array.from({ length: NUM_QUESTIONS }).map((_, qi) => {
+      {Array.from({ length: numQuestions() }).map((_, qi) => {
         const timing = getQuestionTiming(qi);
         const globalStart = getQuestionGlobalStart(qi);
         const q = getQuestion(qi);
@@ -57,16 +63,16 @@ export const QuizVideo: React.FC = () => {
 
             {/* Q audio: plays from countdownStart within scene */}
             <Sequence from={timing.countdownStart} durationInFrames={timing.qAudioFrames + 10}>
-              <Audio
-                src={staticFile(`audio/q${qi + 1}.mp3`)}
+              <SafeAudio
+                file={`audio/q${qi + 1}.mp3`}
                 volume={1}
               />
             </Sequence>
 
             {/* Tick-tock during countdown */}
             <Sequence from={timing.countdownStart} durationInFrames={timing.countdownFrames}>
-              <Audio
-                src={staticFile("audio/tension.mp3")}
+              <SafeAudio
+                file={"audio/tension.mp3"}
                 volume={0.35}
                 loop
               />
@@ -74,21 +80,21 @@ export const QuizVideo: React.FC = () => {
 
             {/* Reveal audio */}
             <Sequence from={timing.revealStart} durationInFrames={timing.revealFrames}>
-              <Audio
-                src={staticFile(`audio/reveal${qi + 1}.mp3`)}
+              <SafeAudio
+                file={`audio/reveal${qi + 1}.mp3`}
                 volume={1}
               />
             </Sequence>
 
             {/* Correct answer SFX */}
             <Sequence from={timing.revealStart} durationInFrames={30}>
-              <Audio src={staticFile("audio/correct.mp3")} volume={0.6} />
+              <SafeAudio file={"audio/correct.mp3"} volume={0.6} />
             </Sequence>
 
             {/* Entertainment audio — joue juste après la question, pendant le compte à rebours */}
-            <Sequence from={timing.countdownStart + timing.qAudioFrames} durationInFrames={timing.entertainmentAudioFrames + 10}>
-              <Audio
-                src={staticFile(`audio/entertainment${qi + 1}.mp3`)}
+            <Sequence from={timing.countdownStart + timing.qAudioFrames} durationInFrames={Math.max(1, Math.min(timing.entertainmentAudioFrames + 10, timing.revealStart - timing.countdownStart - timing.qAudioFrames))}>
+              <SafeAudio
+                file={`audio/entertainment${qi + 1}.mp3`}
                 volume={1}
               />
             </Sequence>
@@ -98,10 +104,10 @@ export const QuizVideo: React.FC = () => {
       })}
 
       {/* Outro */}
-      {OUTRO_FRAMES > 0 && (
+      {outroFrames() > 0 && (
         <Sequence
-          from={INTRO_FRAMES + Array.from({ length: NUM_QUESTIONS }).reduce<number>((acc, _, qi) => acc + getQuestionTiming(qi).totalFrames, 0)}
-          durationInFrames={OUTRO_FRAMES}
+          from={introFrames() + Array.from({ length: numQuestions() }).reduce<number>((acc, _, qi) => acc + getQuestionTiming(qi).totalFrames, 0)}
+          durationInFrames={outroFrames()}
           name="Outro"
         >
           <OutroScene />
@@ -113,11 +119,11 @@ export const QuizVideo: React.FC = () => {
 
 const OutroScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const progress = frame / OUTRO_FRAMES;
+  const progress = frame / outroFrames();
 
   return (
     <>
-      <Audio src={staticFile("audio/outro.mp3")} volume={1} />
+      <SafeAudio file={"audio/outro.mp3"} volume={1} />
 
       <div
         style={{

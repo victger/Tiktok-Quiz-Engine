@@ -19,11 +19,9 @@ import {
   ACCENT_COLORS,
   getQuestion,
   getQuestionTiming,
-  NUM_QUESTIONS,
-} from "../engine/timing";
+  numQuestions, getQuiz } from "../engine/timing";
 import { ANSWER_GAP, ANSWER_ROW_H, ANSWERS_PADDING_X } from "../engine/layout";
 
-import quizData from "../../quiz.json";
 
 const LETTERS = ["A", "B", "C", "D"];
 const ANSWER_PALETTES = [
@@ -74,7 +72,7 @@ export const IntroScene: React.FC = () => {
   const TIMER_TOP = CARD_TOP + CARD_H + 16;
   const ANSWERS_TOP = TIMER_TOP + 22 + 20;
 
-  const intro = (quizData as any).intro;
+  const intro = getQuiz().intro;
 
   return (
     <AbsoluteFill>
@@ -114,7 +112,7 @@ export const IntroScene: React.FC = () => {
                   </span>
                 )}
                 <span style={{ marginLeft: "auto", background: `${accent}33`, borderRadius: 16, padding: "3px 14px", fontFamily: "sans-serif", fontWeight: 700, fontSize: 18, color: "rgba(255,255,255,0.6)" }}>
-                  1 / {NUM_QUESTIONS}
+                  1 / {numQuestions()}
                 </span>
               </div>
               <p style={{ margin: 0, fontFamily: "sans-serif", fontWeight: 900, fontSize: 36, color: "#f1f5f9", lineHeight: 1.25 }}>
@@ -318,7 +316,7 @@ export const IntroScene: React.FC = () => {
                 color: "white",
                 letterSpacing: 2,
               }}>
-                {NUM_QUESTIONS} questions
+                {numQuestions()} questions
               </span>
             </div>
           </div>

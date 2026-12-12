@@ -3,16 +3,16 @@ import { useCurrentFrame, useVideoConfig } from "remotion";
 import {
   getAccentColor,
   getQuestionTiming,
-  INTRO_FRAMES,
-  NUM_QUESTIONS,
+  introFrames,
+  numQuestions,
 } from "../engine/timing";
 
 type BgPhase = "INTRO" | "COUNTDOWN" | "REVEAL" | "ENTERTAINMENT" | "OUTRO";
 
 function getPhaseInfo(gf: number): { qi: number; phase: BgPhase; progress: number } {
-  if (gf < INTRO_FRAMES) return { qi: 0, phase: "INTRO", progress: gf / Math.max(1, INTRO_FRAMES) };
-  let offset = INTRO_FRAMES;
-  for (let i = 0; i < NUM_QUESTIONS; i++) {
+  if (gf < introFrames()) return { qi: 0, phase: "INTRO", progress: gf / Math.max(1, introFrames()) };
+  let offset = introFrames();
+  for (let i = 0; i < numQuestions(); i++) {
     const t = getQuestionTiming(i);
     if (gf < offset + t.totalFrames) {
       const lf = gf - offset;
@@ -24,7 +24,7 @@ function getPhaseInfo(gf: number): { qi: number; phase: BgPhase; progress: numbe
     }
     offset += t.totalFrames;
   }
-  return { qi: NUM_QUESTIONS - 1, phase: "OUTRO", progress: 1 };
+  return { qi: numQuestions() - 1, phase: "OUTRO", progress: 1 };
 }
 
 // Continuous cumulative angle: base speed + smooth acceleration during each countdown
@@ -33,8 +33,8 @@ const COUNTDOWN_BOOST = 1.8; // extra radians added (eased) during each countdow
 
 function getSpiralAngle(gf: number): number {
   let angle = gf * BASE_SPEED;
-  let offset = INTRO_FRAMES;
-  for (let i = 0; i < NUM_QUESTIONS; i++) {
+  let offset = introFrames();
+  for (let i = 0; i < numQuestions(); i++) {
     const t = getQuestionTiming(i);
     const cdGStart = offset + t.countdownStart;
     if (gf <= cdGStart) break;
@@ -92,7 +92,7 @@ export const Background: React.FC = () => {
 
   // Accent color, blending toward next question during ENTERTAINMENT
   let [ar, ag, ab] = hexToRgb(getAccentColor(qi));
-  if (phase === "ENTERTAINMENT" && qi + 1 < NUM_QUESTIONS) {
+  if (phase === "ENTERTAINMENT" && qi + 1 < numQuestions()) {
     const [nr, ng, nb] = hexToRgb(getAccentColor(qi + 1));
     const t = Math.min(1, progress * 1.6);
     ar = Math.round(ar + (nr - ar) * t);
