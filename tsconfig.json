@@ -1,9 +1,15 @@
 {
   "compilerOptions": {
-    "lib": ["dom", "esnext"],
+    "lib": [
+      "dom",
+      "esnext"
+    ],
     "module": "commonjs",
     "target": "ES2017",
     "jsx": "react",
+    "types": [
+      "vite/client"
+    ],
     "strict": true,
     "rootDir": ".",
     "resolveJsonModule": true,
@@ -12,5 +18,9 @@
     "moduleResolution": "node",
     "skipLibCheck": true,
     "outDir": "./dist"
-  }
+  },
+  "exclude": [
+    "node_modules",
+    "editor/vite.config.ts"
+  ]
 }

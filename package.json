@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "description": "Remotion Quiz Engine — TikTok portrait 1080x1920",
   "scripts": {
+    "editor": "vite --config editor/vite.config.ts",
+    "preeditor": "node scripts/ensure-public.mjs",
     "prestudio": "node scripts/ensure-public.mjs",
     "studio": "remotion studio src/index.ts",
     "prerender": "node scripts/ensure-public.mjs",
@@ -26,7 +28,9 @@
   "devDependencies": {
     "@types/react": "^18.2.0",
     "@types/react-dom": "^18.2.0",
+    "@vitejs/plugin-react": "^5.2.0",
     "prettier": "3.10.2",
-    "typescript": "5.0.4"
+    "typescript": "5.0.4",
+    "vite": "^7.3.8"
   }
 }

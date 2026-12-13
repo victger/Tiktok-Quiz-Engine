@@ -7,11 +7,16 @@ let quiz: QuizData;
 export function setQuiz(q: QuizData): void { quiz = q; }
 export function getQuiz(): QuizData { return quiz; }
 
+// Hors de Remotion (éditeur), la liste des fichiers de public/ est fournie par le serveur.
+let staticFileList: string[] | null = null;
+export function setStaticFileList(list: string[]): void { staticFileList = list; }
+
 /** Vrai si le fichier existe dans public/ (accepte le préfixe "public/"). */
 export function hasStaticFile(path: string | null | undefined): boolean {
   if (!path) return false;
   const name = path.replace(/^\/?public\//, "");
-  return getStaticFiles().some((f) => f.name === name);
+  const names = staticFileList ?? getStaticFiles().map((f) => f.name);
+  return names.includes(name);
 }
 
 export const FPS = 60;
