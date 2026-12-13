@@ -113,3 +113,40 @@ Pourquoi garder Remotion :
 - **Effets TikTok :** tout ce qu'on peut faire en React ou CSS est possible (Lottie, particules, shaders via `@remotion/three`).
 
 Seul vrai point faible : la vitesse de rendu. La solution est `--concurrency` ou `@remotion/lambda` si le volume augmente, pas un changement de stack.
+
+## 7. Diagnostic visuel : ce qui fait marcher un quiz TikTok
+
+> Sources : blogs d'outils et de créateurs (chiffres non vérifiés, à prendre comme des tendances). Les constats ci-dessous reviennent dans toutes les sources.
+
+### Ce qui marche
+1. **Accroche en moins d'1 s.** La première question (ou un défi : « 90 % ratent la 3e ») apparaît à la première image, sans intro.
+2. **Un changement visuel toutes les 1 à 3 s.** Zoom, secousse, flash, changement de couleur : l'œil ne doit jamais se reposer.
+3. **Le spectateur joue.** Il faut 4 choix bien lisibles, un compte à rebours court (3 s) et une révélation qui « claque ».
+4. **Une tension qui monte.** Niveau qui grimpe, score, « dernière question = la plus dure ».
+5. **Pas de fin.** La dernière image se raccorde à la première (boucle) ou pose une question qui pousse à commenter.
+
+### Écarts avec le moteur actuel
+| Élément | Aujourd'hui | Problème |
+|---|---|---|
+| Intro | Scène d'intro de plusieurs secondes | Perd des spectateurs avant la 1re question |
+| Rythme | Plans assez statiques pendant l'affichage | Trop peu de changements visuels |
+| Fond | Fond animé doux, identique partout | Ne réagit pas au jeu |
+| Personnage (`Host`) | Présent mais passif | Devrait réagir (suspense, joie, choc) |
+| Révélation | Mise en évidence de la bonne réponse | Pas assez « événement » |
+| Fin | Outro classique | Pas de boucle, pas d'appel au commentaire |
+
+### Direction proposée : un style combiné, piloté par le jeu
+Plutôt que de choisir un style, on superpose 3 couches qui réagissent au **moment du quiz** (question → réflexion → révélation) :
+
+- **Couche fond, style « premium » :** décor 3D ou dégradé animé qui change de teinte à chaque question et s'emballe pendant le compte à rebours.
+- **Couche personnage :** une mascotte ou un avatar qui réagit, avec 4 expressions au minimum (curieux, stressé, victoire, choc). C'est le visage qui crée l'attache.
+- **Couche effets, style « arcade » :** zoom d'entrée, secousse et flash à la révélation, confettis ou particules sur la bonne réponse, barre de progression et niveau de difficulté.
+
+Le principe clé : **chaque effet est déclenché par un événement du quiz.** Ce n'est jamais de la décoration au hasard. On peut alors régler l'intensité dans l'éditeur (calme / normal / explosif).
+
+### Ordre de travail conseillé
+1. Supprimer l'intro et ouvrir sur la question 1 : gros gain, peu d'effort.
+2. Créer un « moteur d'événements » (question, réflexion, révélation) auquel les 3 couches s'abonnent.
+3. Refaire la révélation (secousse, flash, son, confettis), le moment le plus partagé.
+4. Ajouter les réactions du personnage, puis le fond réactif.
+5. Publier 2 variantes et comparer le taux de visionnage complet dans les statistiques TikTok.

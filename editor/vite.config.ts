@@ -52,11 +52,15 @@ const quizApi = (): Plugin => ({
         }
         if (url.pathname === "/api/render" && req.method === "POST") {
           const out = "out/quiz.mp4";
+          const started = Date.now();
           const code = await new Promise<number>((resolve) => {
-            const p = spawn("npx", ["remotion", "render", "src/index.ts", "Quiz", out], { cwd: ROOT, shell: true, stdio: "inherit" });
+            const p = spawn("npm run render", { cwd: ROOT, shell: true, stdio: "inherit" });
             p.on("close", (c) => resolve(c ?? 1));
           });
-          return code === 0 ? send(200, { path: out }) : send(500, { error: "Le rendu a échoué (voir le terminal)" });
+          // Remotion peut quitter avec le code 0 sans rien produire : on vérifie le fichier.
+          const outFile = path.join(ROOT, out);
+          const produced = fs.existsSync(outFile) && fs.statSync(outFile).mtimeMs >= started;
+          return code === 0 && produced ? send(200, { path: out }) : send(500, { error: "Le rendu a échoué (voir le terminal)" });
         }
         if (url.pathname === "/api/upload" && req.method === "POST") {
           const raw = path.basename(url.searchParams.get("name") ?? "image");
